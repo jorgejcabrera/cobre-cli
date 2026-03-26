@@ -12,16 +12,24 @@ Infrastructure provisioning CLI and API for AWS resources (DynamoDB, SQS, S3).
 ```
 cobre-cli/
 ├── go.work                        # Go workspace (ties api and cli modules)
+├── docker-compose.yml             # LocalStack + Temporal + API services
+├── Makefile                       # Build and run commands
 ├── api/                           # REST API module
 │   ├── cmd/main.go                # API entry point
+│   ├── docs/                      # Architecture documentation
+│   ├── mocks/                     # Generated mocks for testing
+│   │   ├── domain/                # Domain repository mocks
+│   │   ├── provisioner/           # AWS client mocks
+│   │   └── usecase/               # Use case mocks
 │   └── internal/
-│       ├── application/           # Wiring: config, router, error types
-│       │   └── config/aws/        # AWS client factories (dynamodb, sqs, s3)
+│       ├── application/           # Application wiring
+│       │   ├── config/aws/        # AWS client factories (dynamodb, sqs, s3)
+│       │   └── errors/            # Error types and factory
 │       ├── domain/                # Entities and repository interfaces
 │       │   ├── database/
 │       │   ├── queue/
 │       │   └── storage/
-│       ├── usecase/               # Application logic (create, list, delete)
+│       ├── usecase/               # Application logic (create, list, delete, find)
 │       │   ├── database/
 │       │   ├── queue/
 │       │   └── storage/
@@ -34,13 +42,24 @@ cobre-cli/
 │           │   ├── database/
 │           │   ├── queue/
 │           │   └── storage/
+│           ├── temporal/          # Temporal workflows and activities
+│           │   ├── activity/      # Activities for async provisioning
+│           │   ├── workflow/      # Workflow definitions
+│           │   └── worker/        # Temporal worker setup
 │           └── middleware/        # Error handler, context helpers
 └── cli/                           # CLI module
     ├── cmd/main.go                # CLI entry point
     ├── root.go                    # Root cobra command
-    ├── commands/                  # database / queue / storage / workspace
+    ├── commands/                  # Command implementations
+    │   ├── database.go            # DynamoDB commands
+    │   ├── queue.go               # SQS commands
+    │   ├── storage.go             # S3 commands
+    │   └── workspace.go           # Workspace management
     └── internal/
-        ├── usecase/               # HTTP clients for each resource
+        ├── usecase/               # API client use cases
+        │   ├── database/          # DynamoDB provisioning
+        │   ├── queue/             # SQS provisioning
+        │   └── storage/           # S3 provisioning
         └── workspace/             # ~/.cobre/workspace persistence
 ```
 
